@@ -1,0 +1,26 @@
+name = "my-game-telemetry"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+KEEP_DAYS = "365"
+
+# `npx wrangler d1 create my-game-telemetry` prints the id.
+[[d1_databases]]
+binding = "DB"
+database_name = "my-game-telemetry"
+database_id = "PASTE-THE-ID-HERE"
+
+# 30 posts a minute from one address. A game that sends every 30 s uses 2.
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "1001"
+[ratelimits.simple]
+limit = 30
+period = 60
+
+[triggers]
+crons = ["17 4 * * *"]
+
+[observability]
+enabled = true

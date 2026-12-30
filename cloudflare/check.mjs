@@ -1,0 +1,26 @@
+// Tries the Worker while `npx wrangler dev` runs beside it: node check.mjs http://127.0.0.1:8787
+const base = process.argv[2] || 'http://127.0.0.1:8787';
+const id = () => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
+const good = () => ({ v: 1, player: id(), session: id(), seq: 0, build: 'check', stage: 'dev', platform: 'check', at: Date.now(), events: [{ n: 'place_enter', t: 1.5, p: { place: 'level_1' } }] });
+const post = async (path, body) => (await fetch(base + path, { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) })).status;
+let bad = 0;
+const is = (name, got, want) => { const ok = got === want; if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', name, got, ok ? '' : 'wanted ' + want); };
+const one = good();
+is('a good batch', await post('/e', one), 200);
+is('the same batch again', await post('/e', one), 200);
+is('not json', await post('/e', '{'), 400);
+is('no player', await post('/e', { ...good(), player: 'x' }), 400);
+is('an unknown stage', await post('/e', { ...good(), stage: 'beta' }), 400);
+is('an event name with a script in it', await post('/e', { ...good(), events: [{ n: '<script>', t: 1 }] }), 400);
+is('an object inside a property', await post('/e', { ...good(), events: [{ n: 'ok', t: 1, p: { a: { b: 1 } } }] }), 400);
+is('no events', await post('/e', { ...good(), events: [] }), 400);
+is('too big', await post('/e', { ...good(), pad: 'x'.repeat(61000) }), 413);
+is('quotes and SQL are only text', await post('/e', { ...good(), events: [{ n: 'ok', t: 1, p: { a: "'); DROP TABLE batches; --" } }] }), 200);
+is('reading is not possible', (await fetch(base + '/e')).status, 404);
+is('a browser may ask', (await fetch(base + '/e', { method: 'OPTIONS' })).status, 204);
+is('forget', await post('/forget', { player: one.player }), 200);
+let slow = 0;
+for (let i = 0; i < 40; i++) if (await post('/e', '{') === 429) slow++;
+is('the rate limit answers', slow > 0, true);
+console.log(bad ? bad + ' FAILED' : 'all good');
+process.exit(bad ? 1 : 0);

@@ -1,0 +1,19 @@
+{
+  "name": "in-game-analytics",
+  "owner": {
+    "name": "dmytriyvihrov-stack"
+  },
+  "metadata": {
+    "description": "A Claude skill that helps indie developers find out how people play their game, where they quit, and what to change first."
+  },
+  "plugins": [
+    {
+      "name": "in-game-analytics",
+      "source": "./plugins/in-game-analytics",
+      "description": "Game analytics for indie developers: find out how people play your game and where they quit. Claude reads your project, names its genre and stage (playtest, demo, full game), and says which event goes in which function. It helps you set up your own telemetry backend on Cloudflare, then reads the data with you and gives at most three pieces of advice. Ready clients for Godot 4 and web games are in the repository; for Unity and other engines there is written guidance.",
+      "category": "development",
+      "keywords": ["in-game-analytics", "game-analytics", "game-telemetry", "playtest", "steam-demo", "funnel", "retention", "cloudflare-workers", "godot", "unity", "gamedev"],
+      "tags": ["game-development", "analytics", "cloudflare"]
+    }
+  ]
+}

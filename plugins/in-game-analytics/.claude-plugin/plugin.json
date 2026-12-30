@@ -1,5 +1,6 @@
 {
   "name": "in-game-analytics",
+  "displayName": "In-game Analytics",
   "version": "1.0.0",
   "description": "Game analytics for indie developers: find out how people play your game and where they quit. Claude reads your project, names its genre and stage (playtest, demo, full game), and says which event goes in which function. It helps you set up your own telemetry backend on Cloudflare, then reads the data with you and gives at most three pieces of advice. Ready clients for Godot 4 and web games are in the repository; for Unity and other engines there is written guidance.",
   "author": {
